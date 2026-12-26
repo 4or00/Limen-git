@@ -978,12 +978,15 @@ def do_clone_vault(source, mode, target, dest):
             label = target
         decrypt_file(blob, bundle, key)
         refs = list_heads(bundle)
+        init_args = ["init", "-q"]
+        if any(len(oid) == 64 for oid in refs.values()):
+            init_args.append("--object-format=sha256")
         existed = dest.exists()
         prepare_clone_dest(dest)
         old_cwd = os.getcwd()
         try:
             os.chdir(dest)
-            run_git(["init", "-q"])
+            run_git(init_args)
             run_git(["remote", "add", "origin", source])
             apply_bundle(bundle, refs)
         except Exception:
